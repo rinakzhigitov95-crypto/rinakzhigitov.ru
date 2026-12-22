@@ -38,17 +38,35 @@ const nav = [
     inset: 0 0 auto 0;
     z-index: 50;
     padding-block: 18px;
-    transition:
-      padding 0.4s var(--ease),
-      background-color 0.4s var(--ease),
-      box-shadow 0.4s var(--ease);
+    transition: padding 0.4s var(--ease);
+  }
+  /* Подложка шапки. Тянется вверх за край экрана: во встроенных браузерах
+     (Telegram на iOS) страница видна под их собственной панелью, и без этого
+     над закреплённой шапкой остаётся полоса контента. */
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: -240px 0 0 0;
+    z-index: -1;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 1px 0 var(--line);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s var(--ease);
+  }
+  /* Safari до 18 знает размытие только с префиксом. Сборщик из пары
+     одинаковых свойств оставляет одно, поэтому префикс вынесен отдельно. */
+  @supports not (backdrop-filter: blur(1px)) {
+    .header::before {
+      -webkit-backdrop-filter: blur(14px);
+    }
   }
   .header.is-compact {
     padding-block: 10px;
-    background: color-mix(in srgb, var(--bg) 82%, transparent);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 1px 0 var(--line);
+  }
+  .header.is-compact::before {
+    opacity: 1;
   }
   .header-inner {
     display: flex;
